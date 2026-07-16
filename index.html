@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lean Decision Framework — CI Training Tool</title>
+<title>Lean CI Decision Framework — Training Tool</title>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 * { box-sizing:border-box; margin:0; padding:0; font-family:'Open Sans',sans-serif; }
@@ -12,94 +12,179 @@ body { background:#f8f7f4; min-height:100vh; }
 .topbar-title { font-size:15px; font-weight:700; color:#2c2c2a; }
 .topbar-sub { font-size:11px; color:#888780; margin-top:2px; }
 .topbar-badge { font-size:10px; font-weight:700; background:#EEEDFE; color:#3C3489; padding:4px 12px; border-radius:20px; }
-.nav { display:flex; gap:4px; padding:16px 32px 0; flex-wrap:wrap; }
-.nav-btn { font-size:12px; font-weight:600; padding:8px 20px; border-radius:6px 6px 0 0; border:1px solid #d3d1c7; border-bottom:none; cursor:pointer; background:#f8f7f4; color:#888780; transition:all .15s; }
+.nav { display:flex; gap:3px; padding:16px 32px 0; flex-wrap:wrap; }
+.nav-btn { font-size:11px; font-weight:600; padding:7px 14px; border-radius:6px 6px 0 0; border:1px solid #d3d1c7; border-bottom:none; cursor:pointer; background:#f8f7f4; color:#888780; transition:all .15s; white-space:nowrap; }
 .nav-btn.active { background:#fff; color:#2c2c2a; }
+.nav-btn:hover:not(.active) { background:#eeecea; }
 .panel { background:#fff; border:1px solid #d3d1c7; border-radius:0 8px 8px 8px; margin:0 32px 32px; padding:24px 26px; display:none; }
 .panel.active { display:block; }
-.section-title { font-size:13px; font-weight:700; color:#2c2c2a; margin-bottom:4px; }
-.section-sub { font-size:11px; color:#888780; margin-bottom:16px; }
+.section-title { font-size:14px; font-weight:700; color:#2c2c2a; margin-bottom:4px; }
+.section-sub { font-size:11px; color:#888780; margin-bottom:18px; line-height:1.5; }
 
-/* ── DECISION TREE ── */
-.q-card { background:#EEEDFE; border:1px solid #534AB7; border-radius:8px; padding:14px 18px; margin-bottom:12px; }
-.q-label { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#534AB7; margin-bottom:4px; }
-.q-text { font-size:14px; font-weight:600; color:#3C3489; line-height:1.4; }
-.q-sub { font-size:11px; color:#534AB7; margin-top:3px; }
-.btn-row { display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
-.choice-btn { flex:1; min-width:140px; padding:10px 16px; border-radius:7px; border:1.5px solid #7F77DD; font-size:12px; font-weight:600; cursor:pointer; text-align:left; background:#fff; color:#3C3489; transition:opacity .15s; }
-.choice-btn:hover { opacity:.75; }
-.answered-tag { font-size:11px; color:#888780; margin-bottom:8px; font-style:italic; }
-.connector-line { width:2px; height:14px; background:#d3d1c7; margin:0 0 0 20px; }
-.result-card { border-radius:8px; padding:16px 18px; margin-bottom:8px; }
-.rc-jdi    { background:#E1F5EE; border:1px solid #0F6E56; }
-.rc-kaizen { background:#E6F1FB; border:1px solid #185FA5; }
-.rc-med    { background:#EEEDFE; border:1px solid #534AB7; }
-.rc-dmaic  { background:#FAEEDA; border:1px solid #854F0B; }
+/* TAGS */
 .rc-tag { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; padding:2px 8px; border-radius:20px; display:inline-block; margin-bottom:8px; }
 .tag-jdi    { background:#5DCAA5; color:#04342C; }
 .tag-kaizen { background:#85B7EB; color:#042C53; }
 .tag-med    { background:#AFA9EC; color:#26215C; }
 .tag-dmaic  { background:#FAC775; color:#412402; }
-.rc-title { font-size:14px; font-weight:700; margin-bottom:5px; }
-.rc-desc  { font-size:12px; line-height:1.5; margin-bottom:10px; }
-.rc-meta  { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-.rc-meta-pill { font-size:10px; padding:2px 10px; border-radius:20px; background:rgba(255,255,255,.6); border:0.5px solid rgba(0,0,0,.12); }
-.rc-tools-label { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; opacity:.7; margin-bottom:5px; }
-.rc-tools { display:flex; gap:6px; flex-wrap:wrap; }
-.tool-chip { font-size:11px; padding:3px 10px; border-radius:20px; background:rgba(255,255,255,.7); border:0.5px solid rgba(0,0,0,.15); cursor:pointer; }
-.tool-chip:hover { background:#fff; }
-.reset-btn { font-size:11px; color:#888780; background:none; border:0.5px solid #d3d1c7; border-radius:20px; padding:6px 16px; cursor:pointer; margin-top:10px; }
+.tag-large  { background:#F0997B; color:#4A1B0C; }
+.tag-trans  { background:#C084FC; color:#3B0764; }
+
+/* DECISION TREE */
+.tree-layout { display:grid; grid-template-columns:1fr 280px; gap:16px; align-items:start; }
+.tree-main { min-width:0; }
+.tier-sidebar { position:sticky; top:16px; }
+
+.q-card { background:#EEEDFE; border:1px solid #534AB7; border-radius:8px; padding:12px 16px; margin-bottom:8px; }
+.q-label { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#534AB7; margin-bottom:3px; }
+.q-step  { font-size:9px; color:#7F77DD; margin-bottom:3px; }
+.q-text  { font-size:13px; font-weight:600; color:#3C3489; line-height:1.4; }
+.q-sub   { font-size:10px; color:#534AB7; margin-top:3px; line-height:1.4; }
+.btn-row { display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+.choice-btn { flex:1; min-width:150px; padding:8px 12px; border-radius:7px; border:1.5px solid #7F77DD; font-size:11px; font-weight:600; cursor:pointer; text-align:left; background:#fff; color:#3C3489; transition:opacity .15s; line-height:1.35; }
+.choice-btn:hover { opacity:.75; }
+.answered-tag { font-size:10px; color:#888780; margin-bottom:5px; font-style:italic; }
+.connector-line { width:2px; height:10px; background:#d3d1c7; margin:0 0 0 18px; }
+
+.result-card { border-radius:8px; padding:14px 16px; margin-bottom:8px; }
+.rc-jdi    { background:#E1F5EE; border:1px solid #0F6E56; }
+.rc-kaizen { background:#E6F1FB; border:1px solid #185FA5; }
+.rc-med    { background:#EEEDFE; border:1px solid #534AB7; }
+.rc-dmaic  { background:#FAEEDA; border:1px solid #854F0B; }
+.rc-large  { background:#FAECE7; border:1px solid #993C1D; }
+.rc-trans  { background:#F5F3FF; border:1px solid #7C3AED; }
+
+.rc-title { font-size:13px; font-weight:700; margin-bottom:4px; }
+.rc-desc  { font-size:11px; line-height:1.5; margin-bottom:8px; }
+.rc-grid  { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+.rc-section { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; opacity:.65; margin-bottom:4px; }
+.rc-pills { display:flex; gap:5px; flex-wrap:wrap; }
+.rc-pill  { font-size:10px; padding:2px 8px; border-radius:20px; background:rgba(255,255,255,.65); border:0.5px solid rgba(0,0,0,.12); }
+.rc-tools { display:flex; gap:5px; flex-wrap:wrap; margin-top:4px; }
+.tool-chip { font-size:10px; padding:2px 8px; border-radius:20px; background:rgba(255,255,255,.7); border:0.5px solid rgba(0,0,0,.15); }
+.next-box { background:rgba(255,255,255,.5); border-radius:6px; padding:8px 11px; margin-top:8px; font-size:10.5px; line-height:1.5; color:#2c2c2a; border:0.5px solid rgba(0,0,0,.1); }
+.next-box strong { font-weight:700; }
+.watchout-box { background:rgba(220,38,38,.06); border-radius:6px; padding:7px 11px; margin-top:6px; font-size:10px; line-height:1.45; color:#7f1d1d; border:0.5px solid rgba(220,38,38,.2); }
+
+.reset-btn { font-size:11px; color:#888780; background:none; border:0.5px solid #d3d1c7; border-radius:20px; padding:5px 14px; cursor:pointer; margin-top:10px; }
 .reset-btn:hover { background:#f8f7f4; }
 
-/* ── TIERS ── */
+/* TIER SIDEBAR */
+.sidebar-title { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#888780; margin-bottom:8px; }
+.sidebar-tier { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:7px; margin-bottom:5px; border:0.5px solid transparent; transition:all .15s; opacity:.45; }
+.sidebar-tier.active { opacity:1; border-color:rgba(0,0,0,.12); }
+.st-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.std1{background:#1D9E75;} .std2{background:#378ADD;} .std3{background:#7F77DD;} .std4{background:#BA7517;} .std5{background:#D85A30;} .std6{background:#9333EA;}
+.st-info { flex:1; min-width:0; }
+.st-name { font-size:11px; font-weight:700; color:#2c2c2a; }
+.st-sub  { font-size:9.5px; color:#888780; margin-top:1px; }
+.st1a{background:#E1F5EE;} .st2a{background:#E6F1FB;} .st3a{background:#EEEDFE;} .st4a{background:#FAEEDA;} .st5a{background:#FAECE7;} .st6a{background:#F5F3FF;}
+
+/* TIERS TABLE */
 .tier-grid { display:grid; grid-template-columns:110px repeat(5,minmax(0,1fr)); border:1px solid #d3d1c7; border-radius:8px; overflow:hidden; }
 .tg-cell { padding:9px 11px; font-size:11px; line-height:1.4; border-right:0.5px solid #e8e6e0; border-bottom:0.5px solid #e8e6e0; color:#2c2c2a; }
 .tg-cell:last-child { border-right:none; }
 .tg-last .tg-cell { border-bottom:none; }
-.tg-rl { font-size:10px; font-weight:700; color:#888780; background:#f8f7f4; border-right:1px solid #d3d1c7; text-transform:uppercase; letter-spacing:.03em; display:flex; align-items:center; }
+.tg-rl { font-size:9.5px; font-weight:700; color:#888780; background:#f8f7f4; border-right:1px solid #d3d1c7; text-transform:uppercase; letter-spacing:.03em; display:flex; align-items:center; }
 .tg-h1{background:#E1F5EE;} .tc1{color:#085041;}
 .tg-h2{background:#E6F1FB;} .tc2{color:#0C447C;}
 .tg-h3{background:#EEEDFE;} .tc3{color:#3C3489;}
 .tg-h4{background:#FAEEDA;} .tc4{color:#633806;}
 .tg-h5{background:#FAECE7;} .tc5{color:#712B13;}
-.tg-hname { font-size:13px; font-weight:700; line-height:1.2; }
-.tg-hsub  { font-size:10px; opacity:.75; margin-top:2px; }
+.tg-hname { font-size:12px; font-weight:700; line-height:1.2; }
+.tg-hsub  { font-size:9.5px; opacity:.75; margin-top:2px; }
 .bar { display:flex; gap:2px; margin-top:4px; }
 .b { width:11px; height:6px; border-radius:2px; }
 .bon1{background:#1D9E75;}.bon2{background:#378ADD;}.bon3{background:#7F77DD;}.bon4{background:#BA7517;}.bon5{background:#D85A30;}.boff{background:#e0ddd6;}
 
-/* ── TOOLS ── */
-.tools-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
-.tool-card { border:0.5px solid #d3d1c7; border-radius:8px; overflow:hidden; }
-.tool-head { padding:9px 12px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; border-bottom:0.5px solid #d3d1c7; }
-.tool-body { padding:10px 12px; font-size:11px; line-height:1.5; color:#2c2c2a; }
-.tool-meta { font-size:10px; color:#888780; margin-top:6px; }
-.th-purple{background:#EEEDFE;color:#3C3489;} .th-teal{background:#E1F5EE;color:#085041;} .th-blue{background:#E6F1FB;color:#0C447C;} .th-amber{background:#FAEEDA;color:#633806;} .th-coral{background:#FAECE7;color:#712B13;} .th-green{background:#EAF3DE;color:#3B6D11;}
-
-/* ── KPI ── */
-.kpi-filter-row { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
-.kpi-filter-btn { font-size:11px; font-weight:600; padding:6px 14px; border-radius:20px; border:1px solid #d3d1c7; background:#fff; color:#888780; cursor:pointer; transition:all .15s; }
-.kpi-filter-btn.on { background:#2c2c2a; color:#fff; border-color:#2c2c2a; }
-.kpi-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-.kpi-card { border:0.5px solid #d3d1c7; border-radius:8px; padding:12px 14px; }
-.kpi-area { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#888780; margin-bottom:8px; }
-.kpi-item { display:flex; gap:8px; align-items:flex-start; margin-bottom:6px; font-size:11px; line-height:1.4; color:#2c2c2a; }
-.kpi-item:last-child { margin-bottom:0; }
-.kpi-tag-lead { background:#B5D4F4; color:#042C53; font-size:8.5px; font-weight:700; padding:1px 5px; border-radius:3px; flex-shrink:0; margin-top:2px; }
-.kpi-tag-lag  { background:#FAC775; color:#412402; font-size:8.5px; font-weight:700; padding:1px 5px; border-radius:3px; flex-shrink:0; margin-top:2px; }
-
-/* ── PDCA vs DMAIC ── */
+/* COMPARE */
 .compare-grid { display:grid; grid-template-columns:120px minmax(0,1fr) minmax(0,1fr); border:1px solid #d3d1c7; border-radius:8px; overflow:hidden; }
 .cg-cell { padding:10px 13px; font-size:11px; line-height:1.5; border-right:0.5px solid #e8e6e0; border-bottom:0.5px solid #e8e6e0; color:#2c2c2a; }
 .cg-cell:last-child { border-right:none; }
 .cg-last .cg-cell { border-bottom:none; }
-.cg-rl { font-size:10px; font-weight:700; color:#888780; background:#f8f7f4; border-right:1px solid #d3d1c7; text-transform:uppercase; letter-spacing:.03em; display:flex; align-items:center; }
-.cg-hp { background:#E6F1FB; } .tcp { color:#0C447C; }
-.cg-hd { background:#FAEEDA; } .tcd { color:#633806; }
-.cg-hname { font-size:13px; font-weight:700; line-height:1.2; }
+.cg-rl { font-size:9.5px; font-weight:700; color:#888780; background:#f8f7f4; border-right:1px solid #d3d1c7; text-transform:uppercase; letter-spacing:.03em; display:flex; align-items:center; }
+.cg-hp{background:#E6F1FB;} .tcp{color:#0C447C;}
+.cg-hd{background:#FAEEDA;} .tcd{color:#633806;}
+.cg-hname { font-size:13px; font-weight:700; }
 .cg-hsub  { font-size:10px; opacity:.75; margin-top:2px; }
-.tag-lead-sm { background:#B5D4F4; color:#042C53; font-size:8.5px; font-weight:700; padding:1px 5px; border-radius:3px; display:inline-block; margin:1px 2px 2px 0; }
-.tag-lag-sm  { background:#FAC775; color:#412402; font-size:8.5px; font-weight:700; padding:1px 5px; border-radius:3px; display:inline-block; margin:1px 2px 2px 0; }
+
+/* KAIZEN */
+.phase-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:18px; }
+.phase-card { border-radius:8px; overflow:hidden; border:0.5px solid #d3d1c7; }
+.phase-head { padding:9px 12px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; border-bottom:0.5px solid rgba(0,0,0,.1); }
+.phase-body { padding:10px 12px; font-size:10.5px; line-height:1.5; color:#2c2c2a; }
+.phase-duration { font-size:9px; font-weight:700; margin-bottom:6px; opacity:.7; }
+.ph1{background:#E6F1FB;color:#0C447C;} .ph2{background:#EEEDFE;color:#3C3489;} .ph3{background:#E1F5EE;color:#085041;} .ph4{background:#FAEEDA;color:#633806;}
+.activity-list { list-style:none; padding:0; }
+.activity-list li { display:flex; gap:7px; align-items:flex-start; margin-bottom:5px; font-size:10.5px; line-height:1.4; }
+.activity-list li:last-child { margin-bottom:0; }
+.li-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; margin-top:4px; }
+.ld1{background:#378ADD;}.ld2{background:#7F77DD;}.ld3{background:#1D9E75;}.ld4{background:#BA7517;}
+.tips-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:18px; }
+.tip-card { border:0.5px solid #d3d1c7; border-radius:8px; padding:10px 12px; }
+.tip-label { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#888780; margin-bottom:5px; }
+.tip-text { font-size:10.5px; line-height:1.45; color:#2c2c2a; }
+.strengths-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+.sg-card { border-radius:8px; padding:11px 14px; }
+.sg-green{background:#E1F5EE;border:0.5px solid #0F6E56;} .sg-amber{background:#FAEEDA;border:0.5px solid #854F0B;}
+.sg-label { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px; }
+.sg-label-g{color:#085041;} .sg-label-a{color:#633806;}
+.sg-item { font-size:10.5px; line-height:1.4; color:#2c2c2a; margin-bottom:5px; display:flex; gap:7px; }
+
+/* DMS */
+.dms-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+.dms-card { border:0.5px solid #d3d1c7; border-radius:8px; overflow:hidden; }
+.dms-head { padding:8px 12px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; border-bottom:0.5px solid #d3d1c7; }
+.dms-body { padding:10px 12px; }
+.dms-item { display:flex; gap:8px; align-items:flex-start; margin-bottom:6px; font-size:10.5px; line-height:1.4; color:#2c2c2a; }
+.dms-item:last-child { margin-bottom:0; }
+.check{color:#1D9E75;font-weight:700;flex-shrink:0;} .cross{color:#D85A30;font-weight:700;flex-shrink:0;}
+.dh-green{background:#E1F5EE;color:#085041;} .dh-red{background:#FAECE7;color:#712B13;}
+.dh-blue{background:#E6F1FB;color:#0C447C;} .dh-purple{background:#EEEDFE;color:#3C3489;}
+.foundations-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.foundation-card { border:0.5px solid #d3d1c7; border-radius:8px; padding:11px 13px; }
+.fc-num { font-size:18px; font-weight:700; color:#d3d1c7; margin-bottom:4px; }
+.fc-title { font-size:11px; font-weight:700; color:#2c2c2a; margin-bottom:4px; }
+.fc-text { font-size:10.5px; line-height:1.45; color:#5f5e5a; }
+
+/* RACI */
+.raci-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:18px; }
+.raci-card { border-radius:8px; padding:12px 14px; }
+.raci-r{background:#FAECE7;border:0.5px solid #993C1D;}
+.raci-a{background:#FAEEDA;border:0.5px solid #854F0B;}
+.raci-c{background:#EEEDFE;border:0.5px solid #534AB7;}
+.raci-i{background:#E6F1FB;border:0.5px solid #185FA5;}
+.raci-letter { font-size:28px; font-weight:700; margin-bottom:4px; }
+.raci-r .raci-letter{color:#993C1D;} .raci-a .raci-letter{color:#854F0B;} .raci-c .raci-letter{color:#3C3489;} .raci-i .raci-letter{color:#0C447C;}
+.raci-word { font-size:12px; font-weight:700; margin-bottom:6px; color:#2c2c2a; }
+.raci-desc { font-size:10.5px; line-height:1.45; color:#2c2c2a; }
+.raci-tip  { font-size:10px; margin-top:6px; color:#888780; font-style:italic; }
+
+/* TOOLS */
+.tools-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.tool-card { border:0.5px solid #d3d1c7; border-radius:8px; overflow:hidden; }
+.tool-head { padding:8px 12px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; border-bottom:0.5px solid #d3d1c7; }
+.tool-body { padding:10px 12px; font-size:10.5px; line-height:1.5; color:#2c2c2a; }
+.tool-meta { font-size:9.5px; color:#888780; margin-top:5px; }
+.th-purple{background:#EEEDFE;color:#3C3489;} .th-teal{background:#E1F5EE;color:#085041;} .th-blue{background:#E6F1FB;color:#0C447C;} .th-amber{background:#FAEEDA;color:#633806;} .th-coral{background:#FAECE7;color:#712B13;} .th-green{background:#EAF3DE;color:#3B6D11;} .th-gray{background:#f8f7f4;color:#5f5e5a;}
+
+/* KPI */
+.kpi-filter-row { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+.kpi-filter-btn { font-size:11px; font-weight:600; padding:5px 13px; border-radius:20px; border:1px solid #d3d1c7; background:#fff; color:#888780; cursor:pointer; transition:all .15s; }
+.kpi-filter-btn.on { background:#2c2c2a; color:#fff; border-color:#2c2c2a; }
+.kpi-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.kpi-card { border:0.5px solid #d3d1c7; border-radius:8px; padding:11px 13px; }
+.kpi-area { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#888780; margin-bottom:7px; }
+.kpi-item { display:flex; gap:7px; align-items:flex-start; margin-bottom:5px; font-size:10.5px; line-height:1.4; color:#2c2c2a; }
+.kpi-item:last-child { margin-bottom:0; }
+.kpi-tag-lead { background:#B5D4F4; color:#042C53; font-size:8px; font-weight:700; padding:1px 4px; border-radius:3px; flex-shrink:0; margin-top:2px; }
+.kpi-tag-lag  { background:#FAC775; color:#412402; font-size:8px; font-weight:700; padding:1px 4px; border-radius:3px; flex-shrink:0; margin-top:2px; }
+.pitfalls-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; }
+.pitfall-card { border-radius:8px; padding:11px 14px; }
+.pf-red{background:#FAECE7;border:0.5px solid #993C1D;} .pf-green{background:#E1F5EE;border:0.5px solid #0F6E56;}
+.pf-label { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; margin-bottom:7px; }
+.pfl-r{color:#993C1D;} .pfl-g{color:#085041;}
+.pf-item { display:flex; gap:7px; font-size:10.5px; line-height:1.4; color:#2c2c2a; margin-bottom:5px; }
 
 .footer { text-align:center; font-size:10px; color:#b4b2a9; padding:0 0 28px; }
 </style>
@@ -108,25 +193,65 @@ body { background:#f8f7f4; min-height:100vh; }
 
 <div class="topbar">
   <div>
-    <div class="topbar-title">Lean decision framework</div>
+    <div class="topbar-title">Lean CI decision framework</div>
     <div class="topbar-sub">Continuous improvement training tool — GTM &amp; Sales teams</div>
   </div>
-  <div class="topbar-badge">CI Megatool v1.0</div>
+  <div class="topbar-badge">CI Megatool v2.1</div>
 </div>
 
 <div class="nav">
   <button class="nav-btn active" onclick="showTab('decision',this)">🔀 Decision tree</button>
   <button class="nav-btn" onclick="showTab('tiers',this)">📊 Initiative tiers</button>
   <button class="nav-btn" onclick="showTab('compare',this)">⚖️ PDCA vs DMAIC</button>
+  <button class="nav-btn" onclick="showTab('kaizen',this)">⚡ Kaizen event</button>
+  <button class="nav-btn" onclick="showTab('dms',this)">📋 DMS</button>
+  <button class="nav-btn" onclick="showTab('raci',this)">👥 RACI</button>
   <button class="nav-btn" onclick="showTab('tools',this)">🧰 Lean tools</button>
-  <button class="nav-btn" onclick="showTab('kpis',this)">📈 KPI Examples</button>
+  <button class="nav-btn" onclick="showTab('kpis',this)">📈 KPI examples</button>
 </div>
 
 <!-- ═══ TAB 1: DECISION TREE ═══ -->
 <div id="tab-decision" class="panel active">
-  <div class="section-title">What's the right approach for your problem?</div>
-  <div class="section-sub">Answer each question to get a recommended tier, tools, and timeline for your initiative.</div>
-  <div id="tree"></div>
+  <div class="section-title">What type of initiative do you have — and what's the right approach?</div>
+  <div class="section-sub">This tree helps you both size your initiative (Tier 1–5) and select the right CI methodology. Answer each question honestly — the most common mistake is under-sizing a complex problem or over-engineering a simple one.</div>
+
+  <div class="tree-layout">
+    <div class="tree-main" id="tree"></div>
+    <div class="tier-sidebar">
+      <div class="sidebar-title">Initiative sizing — where are you landing?</div>
+      <div class="sidebar-tier st1a" id="st-t1">
+        <div class="st-dot std1"></div>
+        <div class="st-info"><div class="st-name">Tier 1 — Just Do It</div><div class="st-sub">Same day – 1 week · 1–2 people</div></div>
+      </div>
+      <div class="sidebar-tier st2a" id="st-t2">
+        <div class="st-dot std2"></div>
+        <div class="st-info"><div class="st-name">Tier 2 — Kaizen event</div><div class="st-sub">1–5 days · 3–8 people</div></div>
+      </div>
+      <div class="sidebar-tier st3a" id="st-t3">
+        <div class="st-dot std3"></div>
+        <div class="st-info"><div class="st-name">Tier 3 — Medium project</div><div class="st-sub">4–12 weeks · small team + stakeholders</div></div>
+      </div>
+      <div class="sidebar-tier st4a" id="st-t4">
+        <div class="st-dot std4"></div>
+        <div class="st-info"><div class="st-name">Tier 4 — Large initiative</div><div class="st-sub">3–9 months · cross-functional</div></div>
+      </div>
+      <div class="sidebar-tier st5a" id="st-t5">
+        <div class="st-dot std5"></div>
+        <div class="st-info"><div class="st-name">Tier 5 — Program / transformational</div><div class="st-sub">6–24+ months · exec-sponsored</div></div>
+      </div>
+      <div style="margin-top:10px;padding:8px 10px;background:#F5F3FF;border:0.5px solid #7C3AED;border-radius:7px;">
+        <div style="font-size:9px;font-weight:700;color:#7C3AED;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px;">Transformational signals</div>
+        <div style="font-size:10px;color:#3B0764;line-height:1.5;">
+          ✦ Linked to a strategic pillar<br>
+          ✦ Involves IT / new systems<br>
+          ✦ Multiple departments affected<br>
+          ✦ Requires change management<br>
+          ✦ 12+ month horizon<br>
+          ✦ Board / exec visibility
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- ═══ TAB 2: TIERS ═══ -->
@@ -139,119 +264,169 @@ body { background:#f8f7f4; min-height:100vh; }
     <div class="tg-cell tg-h2" style="border-bottom:2px solid #d3d1c7;"><span class="rc-tag tag-kaizen">Tier 2</span><div class="tg-hname tc2">Kaizen event</div><div class="tg-hsub tc2">Structured sprint</div></div>
     <div class="tg-cell tg-h3" style="border-bottom:2px solid #d3d1c7;"><span class="rc-tag tag-med">Tier 3</span><div class="tg-hname tc3">Medium initiative</div><div class="tg-hsub tc3">Process project</div></div>
     <div class="tg-cell tg-h4" style="border-bottom:2px solid #d3d1c7;"><span class="rc-tag tag-dmaic">Tier 4</span><div class="tg-hname tc4">Large initiative</div><div class="tg-hsub tc4">Cross-functional</div></div>
-    <div class="tg-cell tg-h5" style="border-bottom:2px solid #d3d1c7;"><span class="rc-tag" style="background:#F0997B;color:#4A1B0C;">Tier 5</span><div class="tg-hname tc5">Transformational</div><div class="tg-hsub tc5">Strategic program</div></div>
-
+    <div class="tg-cell tg-h5" style="border-bottom:2px solid #d3d1c7;"><span class="rc-tag tag-large">Tier 5</span><div class="tg-hname tc5">Transformational</div><div class="tg-hsub tc5">Strategic program</div></div>
     <div class="tg-cell tg-rl">When to use</div>
     <div class="tg-cell tc1">Cause known, fix obvious — act immediately</div>
-    <div class="tg-cell tc2">Cause known, team needs a focused sprint to solve it</div>
+    <div class="tg-cell tc2">Cause known, team needs a focused sprint</div>
     <div class="tg-cell tc3">Some investigation needed, limited cross-team impact</div>
     <div class="tg-cell tc4">Root cause unknown, multi-team, data required</div>
-    <div class="tg-cell tc5">Strategic shift in how the business operates or competes</div>
-
+    <div class="tg-cell tc5">Strategic shift — multiple depts, IT, long horizon, exec ownership</div>
     <div class="tg-cell tg-rl">Timeline</div>
     <div class="tg-cell tc1">Same day – 1 week</div>
     <div class="tg-cell tc2">1–5 days</div>
     <div class="tg-cell tc3">4–12 weeks</div>
     <div class="tg-cell tc4">3–9 months</div>
-    <div class="tg-cell tc5">6–24+ months</div>
-
+    <div class="tg-cell tc5">12–24+ months</div>
     <div class="tg-cell tg-rl">Team size</div>
     <div class="tg-cell tc1">1–2 people</div>
     <div class="tg-cell tc2">3–8 (one team)</div>
     <div class="tg-cell tc3">3–6 + stakeholders</div>
     <div class="tg-cell tc4">8–20 cross-functional</div>
-    <div class="tg-cell tc5">20+ exec-sponsored</div>
-
+    <div class="tg-cell tc5">20+ multi-dept, exec-sponsored</div>
     <div class="tg-cell tg-rl">CI tool</div>
     <div class="tg-cell tc1">PDCA (1 cycle), 5S, visual mgmt</div>
-    <div class="tg-cell tc2">PDCA + A3, kaizen facilitation</div>
+    <div class="tg-cell tc2">PDCA + A3, kaizen event</div>
     <div class="tg-cell tc3">PDCA or DMAIC light, VSM, A3</div>
-    <div class="tg-cell tc4">DMAIC, VSM, project charter</div>
-    <div class="tg-cell tc5">DMAIC / DFSS, hoshin kanri</div>
-
-    <div class="tg-cell tg-rl">Effort</div>
-    <div class="tg-cell tc1"><div class="bar"><div class="b bon1"></div><div class="b boff"></div><div class="b boff"></div><div class="b boff"></div><div class="b boff"></div></div><div style="font-size:10px;margin-top:3px;">Very low</div></div>
-    <div class="tg-cell tc2"><div class="bar"><div class="b bon2"></div><div class="b bon2"></div><div class="b boff"></div><div class="b boff"></div><div class="b boff"></div></div><div style="font-size:10px;margin-top:3px;">Low–medium</div></div>
-    <div class="tg-cell tc3"><div class="bar"><div class="b bon3"></div><div class="b bon3"></div><div class="b bon3"></div><div class="b boff"></div><div class="b boff"></div></div><div style="font-size:10px;margin-top:3px;">Medium</div></div>
-    <div class="tg-cell tc4"><div class="bar"><div class="b bon4"></div><div class="b bon4"></div><div class="b bon4"></div><div class="b bon4"></div><div class="b boff"></div></div><div style="font-size:10px;margin-top:3px;">High</div></div>
-    <div class="tg-cell tc5"><div class="bar"><div class="b bon5"></div><div class="b bon5"></div><div class="b bon5"></div><div class="b bon5"></div><div class="b bon5"></div></div><div style="font-size:10px;margin-top:3px;">Very high</div></div>
-
-    <div class="tg-cell tg-rl">Approval needed</div>
-    <div class="tg-cell tc1">None — manager awareness only</div>
+    <div class="tg-cell tc4">DMAIC, VSM, project charter, RACI</div>
+    <div class="tg-cell tc5">DMAIC / DFSS, hoshin kanri, program governance, change mgmt</div>
+    <div class="tg-cell tg-rl">Approval</div>
+    <div class="tg-cell tc1">Manager awareness only</div>
     <div class="tg-cell tc2">Team lead sign-off</div>
     <div class="tg-cell tc3">Manager + budget approval</div>
-    <div class="tg-cell tc4">Director level + project charter</div>
-    <div class="tg-cell tc5">Executive sponsor + board alignment</div>
-
+    <div class="tg-cell tc4">Director + project charter</div>
+    <div class="tg-cell tc5">Executive sponsor + board / steering committee</div>
+    <div class="tg-cell tg-rl">Transformational signals</div>
+    <div class="tg-cell tc1">—</div>
+    <div class="tg-cell tc2">—</div>
+    <div class="tg-cell tc3">—</div>
+    <div class="tg-cell tc4">May involve IT; limited system change</div>
+    <div class="tg-cell tc5">Linked to strategic pillar · IT / new systems · change management · board visibility</div>
     <div class="tg-cell tg-rl tg-last">Watch out for</div>
     <div class="tg-cell tc1 tg-last">Over-engineering a simple fix</div>
     <div class="tg-cell tc2 tg-last">Scope creep during the event</div>
     <div class="tg-cell tc3 tg-last">Under-resourcing; treating it like a JDI</div>
     <div class="tg-cell tc4 tg-last">No exec sponsor; project stalls</div>
-    <div class="tg-cell tc5 tg-last">No change management plan; initiative fatigue</div>
+    <div class="tg-cell tc5 tg-last">No change management plan; initiative fatigue; scope too broad to govern</div>
   </div>
 </div>
 
 <!-- ═══ TAB 3: PDCA vs DMAIC ═══ -->
 <div id="tab-compare" class="panel">
   <div class="section-title">PDCA vs. DMAIC — when to use which</div>
-  <div class="section-sub">PDCA is your daily operating system. Escalate to DMAIC when the root cause is unknown or scope is cross-functional.</div>
+  <div class="section-sub">PDCA is your daily operating system. Escalate to DMAIC when the root cause is unknown or scope is cross-functional. Leading indicator misses → PDCA. Persistent lagging indicator failures → DMAIC.</div>
   <div class="compare-grid">
     <div class="cg-cell cg-rl" style="background:#f8f7f4;border-bottom:2px solid #d3d1c7;"></div>
     <div class="cg-cell cg-hp" style="border-bottom:2px solid #d3d1c7;"><span class="rc-tag tag-kaizen">PDCA</span><div class="cg-hname tcp">Plan · Do · Check · Act</div><div class="cg-hsub tcp">Iterative improvement cycles</div></div>
     <div class="cg-cell cg-hd" style="border-bottom:2px solid #d3d1c7;"><span class="rc-tag tag-dmaic">DMAIC</span><div class="cg-hname tcd">Define · Measure · Analyze · Improve · Control</div><div class="cg-hsub tcd">Structured Six Sigma project</div></div>
-
     <div class="cg-cell cg-rl">Best for</div>
     <div class="cg-cell tcp">Known problems needing fast, iterative fixes</div>
     <div class="cg-cell tcd">Unknown root cause requiring data to diagnose</div>
-
-    <div class="cg-cell cg-rl">Problem scope</div>
+    <div class="cg-cell cg-rl">Scope</div>
     <div class="cg-cell tcp">Single team or one process step</div>
     <div class="cg-cell tcd">Cross-functional, multi-team, or enterprise-wide</div>
-
     <div class="cg-cell cg-rl">Timeline</div>
     <div class="cg-cell tcp">Days to weeks (kaizen: 1–5 days)</div>
     <div class="cg-cell tcd">Weeks to months (tollgates required)</div>
-
     <div class="cg-cell cg-rl">Data needs</div>
     <div class="cg-cell tcp">Low — observation and team knowledge</div>
     <div class="cg-cell tcd">High — baseline metrics, statistical analysis</div>
-
     <div class="cg-cell cg-rl">Formality</div>
     <div class="cg-cell tcp">Low — visual boards, daily standups, A3</div>
     <div class="cg-cell tcd">High — project charter, control plans, tollgates</div>
-
-    <div class="cg-cell cg-rl">KPI connection</div>
-    <div class="cg-cell tcp">Leading indicator misses → trigger a PDCA cycle immediately</div>
-    <div class="cg-cell tcd">Lagging indicator consistently off → launch a DMAIC investigation</div>
-
+    <div class="cg-cell cg-rl">KPI trigger</div>
+    <div class="cg-cell tcp">Leading indicator misses → run a PDCA cycle now</div>
+    <div class="cg-cell tcd">Lagging indicator consistently off → launch DMAIC</div>
     <div class="cg-cell cg-rl cg-last">Connects to</div>
-    <div class="cg-cell tcp cg-last">Daily management, kaizen events, standup boards</div>
-    <div class="cg-cell tcd cg-last">Stage-gate NPD, project governance, Black Belt projects</div>
+    <div class="cg-cell tcp cg-last" style="border-bottom:none;">Daily management, kaizen events, standup boards</div>
+    <div class="cg-cell tcd cg-last" style="border-bottom:none;">Stage-gate NPD, project governance, Tier 4–5 programs</div>
   </div>
 </div>
 
-<!-- ═══ TAB 4: TOOLS ═══ -->
+<!-- ═══ TAB 4: KAIZEN ═══ -->
+<div id="tab-kaizen" class="panel">
+  <div class="section-title">How to run a Kaizen event</div>
+  <div class="section-sub">A Kaizen event is a focused 1–5 day improvement sprint. Root cause must be known before the event begins. Combines PDCA, A3, process mapping, and divergent thinking in a structured facilitated session.</div>
+  <div class="phase-grid">
+    <div class="phase-card"><div class="phase-head ph1">01 · Pre-work phase</div><div class="phase-body"><div class="phase-duration">2–3 weeks before event</div><ul class="activity-list"><li><div class="li-dot ld1"></div>Define project scope, sponsor, and team</li><li><div class="li-dot ld1"></div>Conduct Gemba walk (if applicable)</li><li><div class="li-dot ld1"></div>Gather and compile baseline data</li><li><div class="li-dot ld1"></div>Schedule event days</li><li><div class="li-dot ld1"></div>Prepare and distribute pre-reads 3 days before</li><li><div class="li-dot ld1"></div>Have all templates and tools ready</li></ul></div></div>
+    <div class="phase-card"><div class="phase-head ph2">02 · Kaizen event day</div><div class="phase-body"><div class="phase-duration">1–5 days (focused sprint)</div><ul class="activity-list"><li><div class="li-dot ld2"></div>Facilitator presents scope and baseline data</li><li><div class="li-dot ld2"></div>Team validates problem statement</li><li><div class="li-dot ld2"></div>Current state alignment + root cause analysis</li><li><div class="li-dot ld2"></div>Solution ideation — divergent then convergent</li><li><div class="li-dot ld2"></div>Create future state process map</li><li><div class="li-dot ld2"></div>Build action list, assign owners, create Gantt</li><li><div class="li-dot ld2"></div>Schedule daily 15-min huddles post-event</li></ul></div></div>
+    <div class="phase-card"><div class="phase-head ph3">03 · Post-event phase</div><div class="phase-body"><div class="phase-duration">1–2 weeks after event</div><ul class="activity-list"><li><div class="li-dot ld3"></div>Team implements action items</li><li><div class="li-dot ld3"></div>Daily 15-min huddles to track progress</li><li><div class="li-dot ld3"></div>Facilitator supports, mitigates issues</li><li><div class="li-dot ld3"></div>Update Gantt and adjust actions as needed</li><li><div class="li-dot ld3"></div>Engage sponsor if constraints arise</li></ul></div></div>
+    <div class="phase-card"><div class="phase-head ph4">04 · Close-out phase</div><div class="phase-body"><div class="phase-duration">1 day (60-min huddle)</div><ul class="activity-list"><li><div class="li-dot ld4"></div>Confirm all actions complete with sponsor</li><li><div class="li-dot ld4"></div>Identify measures to validate improvement</li><li><div class="li-dot ld4"></div>Sponsor thanks team for effort</li><li><div class="li-dot ld4"></div>Celebrate success</li><li><div class="li-dot ld4"></div>Facilitator closes all documentation</li></ul></div></div>
+  </div>
+  <div class="section-title" style="margin-bottom:6px;">Facilitation tips</div>
+  <div class="tips-grid">
+    <div class="tip-card"><div class="tip-label">Preparation</div><div class="tip-text">Create all materials in advance. Distribute agenda, pre-reads, and relevant documents well before the event. Never show up without baseline data.</div></div>
+    <div class="tip-card"><div class="tip-label">Kick-off</div><div class="tip-text">Open by reminding participants of purpose, agenda, and group expectations. A clear problem statement prevents derailment.</div></div>
+    <div class="tip-card"><div class="tip-label">Group process</div><div class="tip-text">Ask subject matter experts by name for input. Keep all participants involved — avoid a leader monologue. Check in continuously and adapt.</div></div>
+    <div class="tip-card"><div class="tip-label">Divergent thinking</div><div class="tip-text">Use "Why Not" thinking to generate ideas freely before narrowing. Don't evaluate ideas during brainstorm — diverge first, converge second.</div></div>
+    <div class="tip-card"><div class="tip-label">Process mapping</div><div class="tip-text">If teams disagree on current state, go to Gemba. Overlay pain points directly on the process map. Future state maps need less detail than current state.</div></div>
+    <div class="tip-card"><div class="tip-label">Post-meeting</div><div class="tip-text">Share outcomes shortly after. A shared workload and sponsor support for completion time are critical to success. Celebrate wins visibly.</div></div>
+  </div>
+  <div class="section-title" style="margin-top:18px;margin-bottom:6px;">Strengths &amp; opportunities from live events</div>
+  <div class="strengths-grid">
+    <div class="sg-card sg-green"><div class="sg-label sg-label-g">✓ Strengths</div><div class="sg-item"><span>✓</span>Cross-functional representation — key stakeholders from every process node</div><div class="sg-item"><span>✓</span>Structured hybrid facilitation for virtual/in-person events</div><div class="sg-item"><span>✓</span>High engagement — everyone actively listening and participating</div></div>
+    <div class="sg-card sg-amber"><div class="sg-label sg-label-a">↑ Opportunities</div><div class="sg-item"><span>↑</span>Clear problem statement established upfront to prevent derailment</div><div class="sg-item"><span>↑</span>Use Visio or digital tools to map process live — reduces rework</div><div class="sg-item"><span>↑</span>Overlay pain points directly on the process map</div><div class="sg-item"><span>↑</span>Incorporate data to validate current state (% rework, time per step, defect rates)</div></div>
+  </div>
+</div>
+
+<!-- ═══ TAB 5: DMS ═══ -->
+<div id="tab-dms" class="panel">
+  <div class="section-title">Daily management system (DMS)</div>
+  <div class="section-sub">A DMS is not a status update meeting — it is a structured, action-oriented system that connects daily activity to strategic goals through visual KPIs, clear ownership, and rapid escalation.</div>
+  <div class="dms-grid">
+    <div class="dms-card"><div class="dms-head dh-green">✓ DMS best practices</div><div class="dms-body"><div class="dms-item"><span class="check">✓</span>Hold DMS on a consistent cadence with a standardized agenda</div><div class="dms-item"><span class="check">✓</span>Keep visual KPI board updated and readable at a glance</div><div class="dms-item"><span class="check">✓</span>Assign clear ownership to every KPI — no orphaned metrics</div><div class="dms-item"><span class="check">✓</span>Focus on exceptions and deviations, not full status reviews</div><div class="dms-item"><span class="check">✓</span>Balance leading and lagging indicators on the board</div><div class="dms-item"><span class="check">✓</span>Review and retire metrics — replace indicators that are no longer useful</div><div class="dms-item"><span class="check">✓</span>Set targets with baselines — use historical trends and benchmarks</div><div class="dms-item"><span class="check">✓</span>Match reporting frequency to the speed of the process</div></div></div>
+    <div class="dms-card"><div class="dms-head dh-red">✗ Common pitfalls to avoid</div><div class="dms-body"><div class="dms-item"><span class="cross">✗</span>Problem solving in the meeting — escalate to a separate solution meeting</div><div class="dms-item"><span class="cross">✗</span>Leader monologue — facilitator speaking 90% of the time</div><div class="dms-item"><span class="cross">✗</span>Not reviewing performance data before the meeting</div><div class="dms-item"><span class="cross">✗</span>Action items logged without clear owners or deadlines</div><div class="dms-item"><span class="cross">✗</span>Using only lagging indicators — problems visible only after results are final</div><div class="dms-item"><span class="cross">✗</span>Too many indicators — attention diluted, reporting burden increases</div><div class="dms-item"><span class="cross">✗</span>Vague KPI definitions — teams calculate the same metric differently</div><div class="dms-item"><span class="cross">✗</span>Monthly cadence — limits agility and real-time decision-making</div></div></div>
+  </div>
+  <div class="section-title" style="margin-bottom:8px;">CI foundations for an effective DMS</div>
+  <div class="foundations-grid">
+    <div class="foundation-card"><div class="fc-num">01</div><div class="fc-title">Define KPI &amp; performance structure</div><div class="fc-text">Establish clear leading and lagging indicators with assigned owners to drive performance management and accountability.</div></div>
+    <div class="foundation-card"><div class="fc-num">02</div><div class="fc-title">Establish clear governance</div><div class="fc-text">Implement a defined meeting structure — purpose, attendees, cadence — to ensure focused, action-oriented sessions.</div></div>
+    <div class="foundation-card"><div class="fc-num">03</div><div class="fc-title">Implement visual management</div><div class="fc-text">Use a real-time visual KPI dashboard for instant status updates, enabling teams to quickly identify and address performance deviations.</div></div>
+    <div class="foundation-card"><div class="fc-num">04</div><div class="fc-title">Enable action-driven DMS</div><div class="fc-text">Restructure meetings to focus on exceptions and driving immediate, measurable actions. Foster active participation — not passive listening.</div></div>
+    <div class="foundation-card"><div class="fc-num">05</div><div class="fc-title">Conduct structured solution meetings</div><div class="fc-text">Address complex issues through dedicated solution meetings — keeping DMS from getting sidetracked by problem-solving.</div></div>
+    <div class="foundation-card"><div class="fc-num">06</div><div class="fc-title">Define escalation pathway</div><div class="fc-text">Establish a clear, structured process for when and how to escalate issues. Teams should know exactly when to pull the chain and who to engage.</div></div>
+  </div>
+</div>
+
+<!-- ═══ TAB 6: RACI ═══ -->
+<div id="tab-raci" class="panel">
+  <div class="section-title">RACI matrix — roles &amp; responsibilities</div>
+  <div class="section-sub">The RACI matrix assigns clear roles for every task, milestone, or decision. Projects slow down and lose momentum when roles are undefined. RACI is the operational backbone of project execution.</div>
+  <div class="raci-grid">
+    <div class="raci-card raci-r"><div class="raci-letter">R</div><div class="raci-word">Responsible</div><div class="raci-desc">The person who does the work. They execute the task and are accountable to the Accountable person for completion.</div><div class="raci-tip">Multiple people can be Responsible for one task.</div></div>
+    <div class="raci-card raci-a"><div class="raci-letter">A</div><div class="raci-word">Accountable</div><div class="raci-desc">The single owner who is ultimately answerable for the task being completed correctly and on time. Signs off on the work.</div><div class="raci-tip">Only ONE person should be Accountable per task.</div></div>
+    <div class="raci-card raci-c"><div class="raci-letter">C</div><div class="raci-word">Consulted</div><div class="raci-desc">People whose input is needed before or during the task. Two-way communication — they provide expertise, feedback, or approval.</div><div class="raci-tip">Consulted parties can slow things down — limit them.</div></div>
+    <div class="raci-card raci-i"><div class="raci-letter">I</div><div class="raci-word">Informed</div><div class="raci-desc">People who need to be kept up to date on progress or decisions. One-way communication — they receive information but don't provide input.</div><div class="raci-tip">Inform broadly — they don't need to approve anything.</div></div>
+  </div>
+  <div class="dms-grid">
+    <div class="dms-card"><div class="dms-head dh-purple">Why RACI matters for CI projects</div><div class="dms-body"><div class="dms-item"><span class="check">✓</span>Eliminates confusion about who decides vs. who executes</div><div class="dms-item"><span class="check">✓</span>Prevents duplication of effort and conflicting priorities</div><div class="dms-item"><span class="check">✓</span>Keeps improvement work focused — no orphaned action items</div><div class="dms-item"><span class="check">✓</span>Improves accountability, teamwork, and shared ownership</div><div class="dms-item"><span class="check">✓</span>Reduces rework, delays, and communication gaps</div></div></div>
+    <div class="dms-card"><div class="dms-head dh-red">Common RACI mistakes</div><div class="dms-body"><div class="dms-item"><span class="cross">✗</span>Multiple people listed as Accountable — shared accountability = no accountability</div><div class="dms-item"><span class="cross">✗</span>Too many Consulted parties — every added C is a potential bottleneck</div><div class="dms-item"><span class="cross">✗</span>Confusing Responsible and Accountable — the doer and the owner are different</div><div class="dms-item"><span class="cross">✗</span>Not updating RACI when team or scope changes mid-project</div><div class="dms-item"><span class="cross">✗</span>Building RACI without involving the team — it becomes a document, not a working tool</div></div></div>
+  </div>
+</div>
+
+<!-- ═══ TAB 7: LEAN TOOLS ═══ -->
 <div id="tab-tools" class="panel">
   <div class="section-title">Lean tool reference</div>
-  <div class="section-sub">When to use each tool and how it connects to the initiative tiers.</div>
+  <div class="section-sub">When to use each tool, how it connects to initiative tiers, and what to watch out for.</div>
   <div class="tools-grid">
-    <div class="tool-card"><div class="tool-head th-teal">PDCA — Plan Do Check Act</div><div class="tool-body">The core lean improvement cycle. Plan a countermeasure, test it, measure results, then standardize or adjust. Runs continuously inside daily management.<div class="tool-meta">Tiers 1–3 &nbsp;·&nbsp; Daily to weekly cadence</div></div></div>
-    <div class="tool-card"><div class="tool-head th-purple">DMAIC — Define Measure Analyze Improve Control</div><div class="tool-body">Six Sigma project methodology for complex problems where root cause is unknown. Requires a charter, baseline data, statistical analysis, and tollgate reviews.<div class="tool-meta">Tiers 3–5 &nbsp;·&nbsp; Weeks to months</div></div></div>
-    <div class="tool-card"><div class="tool-head th-blue">A3 thinking</div><div class="tool-body">A single-page problem-solving document: current state, target state, root cause, countermeasures, and follow-up plan. Forces structured thinking without lengthy reports.<div class="tool-meta">Tiers 1–3 &nbsp;·&nbsp; Any team size</div></div></div>
-    <div class="tool-card"><div class="tool-head th-teal">5 Whys</div><div class="tool-body">Ask "why" five times to move from symptom to root cause. Stops teams solving the wrong problem. Most useful when the problem is visible but the cause is not yet confirmed.<div class="tool-meta">All tiers &nbsp;·&nbsp; 30 min exercise</div></div></div>
-    <div class="tool-card"><div class="tool-head th-amber">Value stream mapping (VSM)</div><div class="tool-body">Maps every step in a process — including wait times and handoffs — to identify where waste lives. Essential for cross-functional process redesign projects.<div class="tool-meta">Tiers 3–4 &nbsp;·&nbsp; Cross-functional teams</div></div></div>
-    <div class="tool-card"><div class="tool-head th-blue">Voice of Customer (VOC)</div><div class="tool-body">Structured interviews, surveys, or observation to understand what customers actually need. Prevents teams from solving problems the customer doesn't have.<div class="tool-meta">All tiers &nbsp;·&nbsp; Before defining solutions</div></div></div>
-    <div class="tool-card"><div class="tool-head th-green">Kaizen event</div><div class="tool-body">A focused 1–5 day improvement sprint where a small team dedicates full time to a defined problem. Root cause must be known. Combines PDCA, A3, and team-based problem solving.<div class="tool-meta">Tier 2 &nbsp;·&nbsp; 3–8 people</div></div></div>
-    <div class="tool-card"><div class="tool-head th-purple">Standard work</div><div class="tool-body">Documents the current best-known way to perform a task. Creates a stable baseline for improvement. Without it, you can't tell if a process improved or just changed.<div class="tool-meta">All tiers &nbsp;·&nbsp; Post-improvement step</div></div></div>
-    <div class="tool-card"><div class="tool-head th-coral">Daily management system</div><div class="tool-body">A structured approach to running standups with a visual board of leading KPIs, problem flags, and ownership. Connects daily activity to strategic goals via a KPI cascade.<div class="tool-meta">Tiers 1–2 &nbsp;·&nbsp; Daily cadence</div></div></div>
+    <div class="tool-card"><div class="tool-head th-teal">PDCA — Plan Do Check Act</div><div class="tool-body">The core lean improvement cycle. Plan a countermeasure → test it → measure results → standardize or adjust. Runs continuously inside daily management. Every PDCA cycle should be documented on an A3.<div class="tool-meta">Tiers 1–3 &nbsp;·&nbsp; Daily to weekly &nbsp;·&nbsp; Watch out: skipping Check and jumping to Act</div></div></div>
+    <div class="tool-card"><div class="tool-head th-purple">DMAIC</div><div class="tool-body">Six Sigma project methodology for complex problems where root cause is unknown. Define → Measure → Analyze → Improve → Control. Requires a project charter, baseline data, and formal tollgate reviews before moving to solutions.<div class="tool-meta">Tiers 3–5 &nbsp;·&nbsp; Weeks to months &nbsp;·&nbsp; Watch out: jumping to Improve before fully Analyzing</div></div></div>
+    <div class="tool-card"><div class="tool-head th-blue">A3 thinking</div><div class="tool-body">A single-page problem-solving document: current state, target state, root cause, countermeasures, and follow-up. Forces structured thinking. Best used as a living document updated as learning evolves.<div class="tool-meta">Tiers 1–3 &nbsp;·&nbsp; Any team size &nbsp;·&nbsp; Watch out: treating it as a report instead of a thinking tool</div></div></div>
+    <div class="tool-card"><div class="tool-head th-teal">5 Whys</div><div class="tool-body">Ask "why" five times to move from symptom to root cause. Stops teams from solving the wrong problem. Most powerful when done with the people closest to the process. Pair with a fishbone diagram for complex multi-cause problems.<div class="tool-meta">All tiers &nbsp;·&nbsp; 30–60 min &nbsp;·&nbsp; Watch out: stopping at the first plausible answer</div></div></div>
+    <div class="tool-card"><div class="tool-head th-amber">Value stream mapping (VSM)</div><div class="tool-body">Maps every step in a process — including wait times, handoffs, and information flows — to identify where waste lives. Produces a current state and future state map. Define scope (start and end) before mapping begins.<div class="tool-meta">Tiers 3–4 &nbsp;·&nbsp; Cross-functional &nbsp;·&nbsp; Watch out: mapping too broadly — scope it tightly</div></div></div>
+    <div class="tool-card"><div class="tool-head th-blue">Voice of Customer (VOC)</div><div class="tool-body">Structured interviews, surveys, or observation to understand what internal or external customers actually need. Essential before designing any solution — prevents fixing problems customers don't have.<div class="tool-meta">All tiers &nbsp;·&nbsp; Before defining solutions &nbsp;·&nbsp; Watch out: assuming you know the answer before asking</div></div></div>
+    <div class="tool-card"><div class="tool-head th-green">Kaizen event</div><div class="tool-body">A focused 1–5 day improvement sprint. Root cause must be known. Combines PDCA, A3, process mapping, and divergent thinking. Requires pre-work, event day, post-event implementation, and formal close-out.<div class="tool-meta">Tier 2 &nbsp;·&nbsp; 3–8 people &nbsp;·&nbsp; Watch out: scope creep and insufficient pre-work</div></div></div>
+    <div class="tool-card"><div class="tool-head th-purple">Standard work</div><div class="tool-body">Documents the current best-known way to perform a task. Creates a stable baseline for improvement. Without standard work, you cannot tell if a process improved or simply changed. Evolves as PDCA cycles improve the process.<div class="tool-meta">All tiers &nbsp;·&nbsp; Post-improvement &nbsp;·&nbsp; Watch out: writing it once and never updating it</div></div></div>
+    <div class="tool-card"><div class="tool-head th-coral">Daily management system (DMS)</div><div class="tool-body">A structured cadence for running visual standup meetings using a KPI board. Connects daily activity to strategic goals. Focuses on exceptions, not status updates. Complex issues are escalated to separate solution meetings.<div class="tool-meta">Tiers 1–2 &nbsp;·&nbsp; Daily cadence &nbsp;·&nbsp; Watch out: turning DMS into a status report meeting</div></div></div>
+    <div class="tool-card"><div class="tool-head th-blue">RACI matrix</div><div class="tool-body">Assigns Responsible, Accountable, Consulted, and Informed roles for every task or decision. The operational backbone of project execution. Only one person should be Accountable per task. Build it with the team, not for the team.<div class="tool-meta">Tiers 2–5 &nbsp;·&nbsp; Project kick-off &nbsp;·&nbsp; Watch out: multiple Accountable owners per task</div></div></div>
+    <div class="tool-card"><div class="tool-head th-green">Gemba walk</div><div class="tool-body">Going to the actual place where work happens to observe the real process — not the documented one. "Gemba" means "the real place." Uncovers pain points and waste that never surface in a meeting room. Essential pre-work for Kaizen events.<div class="tool-meta">All tiers &nbsp;·&nbsp; Before process improvement &nbsp;·&nbsp; Watch out: observing without asking questions</div></div></div>
+    <div class="tool-card"><div class="tool-head th-gray">Visual management</div><div class="tool-body">Using visual displays — KPI boards, dashboards, colour coding — to make performance visible at a glance. Enables any team member to see instantly whether the process is on track. Removes the need for a meeting to know the status.<div class="tool-meta">All tiers &nbsp;·&nbsp; Ongoing &nbsp;·&nbsp; Watch out: boards not kept current lose their value immediately</div></div></div>
   </div>
 </div>
 
-<!-- ═══ TAB 5: KPI BUILDER ═══ -->
+<!-- ═══ TAB 8: KPI EXAMPLES ═══ -->
 <div id="tab-kpis" class="panel">
-  <div class="section-title">KPI Examples — leading &amp; lagging indicators</div>
-  <div class="section-sub">Filter by focus area. <strong>Leading indicators</strong> go on your daily standup board — they predict outcomes. <strong>Lagging indicators</strong> go in your monthly business review — they confirm results.</div>
+  <div class="section-title">KPI examples — leading &amp; lagging indicators</div>
+  <div class="section-sub"><strong>Leading indicators</strong> predict outcomes — track these daily on your standup board. <strong>Lagging indicators</strong> confirm results — review these in your monthly business review. A balanced portfolio of both is essential.</div>
   <div class="kpi-filter-row">
     <button class="kpi-filter-btn on" onclick="filterKpi('all',this)">All areas</button>
     <button class="kpi-filter-btn" onclick="filterKpi('sales',this)">Sales</button>
@@ -262,12 +437,18 @@ body { background:#f8f7f4; min-height:100vh; }
     <button class="kpi-filter-btn" onclick="filterKpi('customer',this)">Customer</button>
   </div>
   <div class="kpi-grid" id="kpi-grid"></div>
+  <div style="margin-top:18px;">
+    <div class="section-title" style="margin-bottom:6px;">KPI design — best practices &amp; pitfalls</div>
+    <div class="pitfalls-grid">
+      <div class="pitfall-card pf-green"><div class="pf-label pfl-g">✓ Best practices</div><div class="pf-item"><span>✓</span>Set targets with baselines — use historical trends, capacity and benchmarks</div><div class="pf-item"><span>✓</span>Assign a named owner to every KPI — no orphaned metrics</div><div class="pf-item"><span>✓</span>Create a balanced portfolio — mix of leading and lagging indicators</div><div class="pf-item"><span>✓</span>Match reporting frequency to the speed of the process and decision cycle</div><div class="pf-item"><span>✓</span>Review and retire metrics periodically — replace what's no longer useful</div><div class="pf-item"><span>✓</span>Only track indicators your team can actually influence</div></div>
+      <div class="pitfall-card pf-red"><div class="pf-label pfl-r">✗ Common pitfalls</div><div class="pf-item"><span>✗</span>Using only lagging indicators — problems visible only after results are final</div><div class="pf-item"><span>✗</span>Too many indicators — attention diluted and reporting burden increases</div><div class="pf-item"><span>✗</span>Vague definitions — teams calculate the same metric differently</div><div class="pf-item"><span>✗</span>Choosing indicators outside the team's control</div><div class="pf-item"><span>✗</span>Never retiring metrics — stale KPIs crowd out meaningful ones</div><div class="pf-item"><span>✗</span>No baseline — can't tell if performance improved or just fluctuated</div></div>
+    </div>
+  </div>
 </div>
 
 <div class="footer">Lean CI Decision Framework &nbsp;·&nbsp; For internal training use &nbsp;·&nbsp; Powered by The Poirier Group</div>
 
 <script>
-/* ── NAV ── */
 function showTab(t,btn){
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
@@ -277,50 +458,178 @@ function showTab(t,btn){
 
 /* ── DECISION TREE ── */
 const questions={
-  q1:{text:'Is the root cause of the problem already known?',sub:'Can you clearly explain why the problem exists?',
-      choices:[{label:'Yes — cause is clear',val:'yes',next:'q2y'},{label:'No — cause is unclear or assumed',val:'no',next:'q2n'}]},
-  q2y:{text:'Is this a small, recurring or daily management issue?',sub:'Single team, standup-level, ongoing fix',
-       choices:[{label:'Yes — small and ongoing',val:'yes',next:'jdi'},{label:'No — needs more focus',val:'no',next:'q3y'}]},
-  q3y:{text:'Is the scope cross-functional or a formal project?',sub:'Multiple teams, longer horizon, exec visibility needed',
-       choices:[{label:'Yes — cross-functional',val:'yes',next:'dmaic_launch'},{label:'No — single team fix',val:'no',next:'kaizen'}]},
-  q2n:{text:'Is data collection and measurement needed to find the cause?',sub:'Baseline unclear, statistical or trend analysis required',
-       choices:[{label:'Yes — data needed',val:'yes',next:'dmaic_full'},{label:'No — limited scope',val:'no',next:'q3y'}]}
+  q1:{
+    step:'Step 1 of 5 — Problem clarity',
+    text:'Is the root cause of the problem already known?',
+    sub:'Can you clearly explain why the problem exists — not just describe the symptom?',
+    choices:[
+      {label:'✓ Yes — we know why it\'s happening',val:'yes',next:'q2'},
+      {label:'✗ No — the cause is unclear or assumed',val:'no',next:'q2n'}
+    ]
+  },
+  q2:{
+    step:'Step 2 of 5 — Scale & urgency',
+    text:'Is this a small, recurring or daily management issue?',
+    sub:'Single team, standup-level, something that belongs on your KPI board',
+    choices:[
+      {label:'Yes — small, contained, ongoing',val:'yes',next:'jdi'},
+      {label:'No — it needs more dedicated effort',val:'no',next:'q3'}
+    ]
+  },
+  q3:{
+    step:'Step 3 of 5 — Scope',
+    text:'How many teams or departments are involved?',
+    sub:'Think about who needs to be in the room to actually solve this',
+    choices:[
+      {label:'One team can own and fix this',val:'one',next:'kaizen'},
+      {label:'2–3 teams need to collaborate',val:'few',next:'q4'},
+      {label:'Multiple departments + possible IT / systems',val:'many',next:'q5_scope'}
+    ]
+  },
+  q2n:{
+    step:'Step 2 of 5 — Data needs',
+    text:'Is measurement and data collection needed to find the cause?',
+    sub:'Do you need to baseline the process before you can improve it?',
+    choices:[
+      {label:'Yes — need to measure and analyze first',val:'yes',next:'q3n'},
+      {label:'No — team can investigate and fix without data',val:'no',next:'q3'}
+    ]
+  },
+  q3n:{
+    step:'Step 3 of 5 — Scope',
+    text:'How many teams or departments are involved?',
+    sub:'Think about who needs to be part of the measurement and analysis',
+    choices:[
+      {label:'One team / limited scope',val:'one',next:'dmaic_light'},
+      {label:'2–3 teams need to collaborate',val:'few',next:'dmaic_project'},
+      {label:'Multiple departments + possible IT / systems',val:'many',next:'q5_scope'}
+    ]
+  },
+  q4:{
+    step:'Step 4 of 5 — Formality',
+    text:'Does this need a formal project charter and executive sponsor?',
+    sub:'Or can it be managed as a structured initiative without full governance?',
+    choices:[
+      {label:'No — a structured A3 project plan is enough',val:'no',next:'med'},
+      {label:'Yes — needs formal governance and sponsor',val:'yes',next:'dmaic_project'}
+    ]
+  },
+  q5_scope:{
+    step:'Step 4 of 5 — Strategic linkage',
+    text:'Is this initiative linked to a strategic pillar or business transformation goal?',
+    sub:'Think: is this on the leadership agenda? Does it appear in a strategic plan or annual priorities?',
+    choices:[
+      {label:'No — it\'s operational, not strategic',val:'no',next:'dmaic_project'},
+      {label:'Yes — it\'s tied to a strategic goal or pillar',val:'yes',next:'q6_trans'}
+    ]
+  },
+  q6_trans:{
+    step:'Step 5 of 5 — Transformation signals',
+    text:'Does this initiative involve any of the following?',
+    sub:'Select the best match for your situation',
+    choices:[
+      {label:'New systems or IT implementation required',val:'it',next:'trans'},
+      {label:'Change management / culture shift needed across the org',val:'change',next:'trans'},
+      {label:'12+ month horizon with board or executive visibility',val:'board',next:'trans'},
+      {label:'None of the above — it\'s large but not transformational',val:'none',next:'dmaic_project'}
+    ]
+  }
 };
+
+const tierMap={
+  jdi:'t1', kaizen:'t2', med:'t3', dmaic_light:'t3',
+  dmaic_project:'t4', trans:'t5'
+};
+
 const results={
-  jdi:{cls:'rc-jdi',tag:'tag-jdi',tagLabel:'Tier 1 · Just Do It',
-       title:'PDCA — daily management & quick win',
-       desc:'Root cause is known and the fix is straightforward. Run one PDCA cycle. Act today, standardize the fix, and add the relevant KPI to your standup board.',
-       timeline:'Same day – 1 week',team:'1–2 people',tools:['PDCA','5 Whys','Standard work','Visual management']},
-  kaizen:{cls:'rc-kaizen',tag:'tag-kaizen',tagLabel:'Tier 2 · Kaizen event',
-          title:'PDCA + A3 — kaizen sprint',
-          desc:'Root cause is known but the team needs dedicated, focused time to solve it. Run a 1–5 day kaizen event with a small team. Use an A3 to document the problem and track the fix.',
-          timeline:'1–5 days',team:'3–8 people',tools:['PDCA','A3','Kaizen event','5 Whys','Standard work']},
-  dmaic_launch:{cls:'rc-med',tag:'tag-med',tagLabel:'Tier 3–4 · DMAIC project',
-                title:'DMAIC — cross-functional or NPD project',
-                desc:'Cross-functional scope with a longer timeline. Use DMAIC\'s Define→Measure→Analyze→Improve→Control gate structure. Requires a project charter and an executive sponsor.',
-                timeline:'3–9 months',team:'8–20 cross-functional',tools:['DMAIC','VSM','Project charter','VOC','A3']},
-  dmaic_full:{cls:'rc-dmaic',tag:'tag-dmaic',tagLabel:'Tier 4 · Full DMAIC',
-              title:'DMAIC — full Six Sigma project',
-              desc:'Root cause is unknown and data is required to find it. Needs a project charter, baseline metric, statistical analysis, and formal tollgate reviews before moving to solutions.',
-              timeline:'3–9 months',team:'8–20 + data owner',tools:['DMAIC','5 Whys','VOC','VSM','Standard work']}
+  jdi:{
+    cls:'rc-jdi',tag:'tag-jdi',tagLabel:'Tier 1 · Just Do It',
+    title:'PDCA — daily management & quick win',
+    desc:'Root cause is known and the fix is in your team\'s control. Run one PDCA cycle. Act today, standardize the fix, and add the relevant KPI to your standup board.',
+    meta:[{label:'⏱ Same day – 1 week'},{label:'👥 1–2 people'},{label:'📋 PDCA cycle'}],
+    tools:['PDCA','5 Whys','Standard work','Visual management'],
+    next:'Add the relevant leading indicator to your DMS board. If the fix doesn\'t hold after 2–3 PDCA cycles, escalate to a Tier 2 Kaizen event.',
+    watchout:'Don\'t over-engineer this. If it\'s simple and the cause is known — just fix it.'
+  },
+  kaizen:{
+    cls:'rc-kaizen',tag:'tag-kaizen',tagLabel:'Tier 2 · Kaizen event',
+    title:'PDCA + A3 — kaizen event sprint',
+    desc:'Root cause is known but the team needs dedicated, focused time to solve it together. Run a 1–5 day Kaizen event. Use an A3 to document the problem, countermeasure, and follow-up.',
+    meta:[{label:'⏱ 1–5 days + 1–2 wks post-event'},{label:'👥 3–8 people'},{label:'📋 Kaizen + A3'}],
+    tools:['Kaizen event','PDCA','A3','5 Whys','Gemba walk','Standard work'],
+    next:'Assign a Kaizen facilitator. Complete pre-work 2–3 weeks before: define scope, gather baseline data, distribute pre-reads. Schedule daily 15-min huddles post-event.',
+    watchout:'Scope creep is the #1 Kaizen killer. Define the start and end of the process on Day 1 and don\'t move it.'
+  },
+  med:{
+    cls:'rc-med',tag:'tag-med',tagLabel:'Tier 3 · Medium initiative',
+    title:'Structured process project — PDCA + A3 + project plan',
+    desc:'Scope is larger than a Kaizen but doesn\'t require full DMAIC governance. Build a project plan with defined tasks, timeline, resources, and KPIs. Assign a project owner and use a RACI to clarify roles across teams.',
+    meta:[{label:'⏱ 4–12 weeks'},{label:'👥 3–6 + stakeholders'},{label:'📋 A3 + project plan'}],
+    tools:['PDCA','A3','VSM','RACI','5 Whys','Standard work'],
+    next:'Define the problem statement and assign a project owner. Build a RACI. Set up a project plan with weekly check-ins. Track leading indicators on the DMS board.',
+    watchout:'The most common mistake at Tier 3 is treating it like a JDI — it needs a plan, an owner, and a cadence.'
+  },
+  dmaic_light:{
+    cls:'rc-med',tag:'tag-med',tagLabel:'Tier 3 · DMAIC light',
+    title:'DMAIC (light) — measure before you improve',
+    desc:'Root cause is unclear but scope is limited. Run a lightweight DMAIC to baseline the process, identify the cause, then design the fix. Does not need a full Six Sigma charter or Black Belt lead.',
+    meta:[{label:'⏱ 4–8 weeks'},{label:'👥 3–6 + data owner'},{label:'📋 DMAIC light'}],
+    tools:['DMAIC','5 Whys','A3','VOC','Standard work'],
+    next:'Start at Define: write a precise problem statement. Move to Measure: establish a baseline before anything else. This step is often skipped — don\'t. Analyze before designing any solution.',
+    watchout:'Don\'t jump to Improve. The most expensive mistake is implementing a solution before the root cause is confirmed.'
+  },
+  dmaic_project:{
+    cls:'rc-dmaic',tag:'tag-dmaic',tagLabel:'Tier 4 · Large initiative',
+    title:'DMAIC — cross-functional project',
+    desc:'Multi-team scope, longer timeline, and executive visibility required. Use DMAIC\'s Define → Measure → Analyze → Improve → Control gate structure with formal tollgates. Assign a project sponsor and build a project charter.',
+    meta:[{label:'⏱ 3–9 months'},{label:'👥 8–20 cross-functional'},{label:'📋 DMAIC + charter + RACI'}],
+    tools:['DMAIC','VSM','Project charter','RACI','VOC','A3'],
+    next:'Assign a project sponsor (director or above). Write a project charter. Build a RACI matrix at kick-off. Define tollgate review dates. Add project KPIs to the DMS board for monthly tracking.',
+    watchout:'No sponsor = no project. If you can\'t name an executive who owns outcomes, escalate before you start.'
+  },
+  trans:{
+    cls:'rc-trans',tag:'tag-trans',tagLabel:'Tier 5 · Transformational program',
+    title:'Transformational program — strategic initiative',
+    desc:'This is a program, not a project. Multiple departments, systems or IT involvement, long timeline, and linkage to a strategic pillar require a program governance structure, a dedicated steering committee, and a formal change management plan. CI tools support execution but do not replace program management.',
+    meta:[{label:'⏱ 12–24+ months'},{label:'👥 20+ multi-dept, exec-sponsored'},{label:'📋 Program governance + change mgmt'}],
+    tools:['DMAIC / DFSS','Program governance','Change management','RACI','VSM','Hoshin Kanri'],
+    next:'Stand up a steering committee with exec sponsorship. Define program phases and stage gates. Assign a dedicated program manager. Build a change management plan — this is not optional at this scale.',
+    watchout:'The most common failure at Tier 5 is treating it like a large Tier 4 project. Change management, communications, and stakeholder engagement are as important as the technical solution.'
+  }
 };
-let path=['q1'],answered={};
+
+let path=['q1'], answered={};
+
+function highlightTier(tierId){
+  ['t1','t2','t3','t4','t5'].forEach(t=>{
+    const el=document.getElementById('st-'+t);
+    if(el) el.classList.toggle('active', t===tierId);
+  });
+}
+
 function renderTree(){
   const el=document.getElementById('tree');el.innerHTML='';
+  let activeTier=null;
   path.forEach((id,i)=>{
-    if(results[id]){el.appendChild(makeResult(id));return;}
+    if(results[id]){
+      el.appendChild(makeResult(id));
+      activeTier=tierMap[id]||null;
+      return;
+    }
     el.appendChild(makeQ(id,answered[id]!==undefined?answered[id]:null));
     if(answered[id]!==undefined&&i<path.length-1){
       const c=document.createElement('div');c.className='connector-line';el.appendChild(c);
     }
   });
+  highlightTier(activeTier);
   const rb=document.createElement('button');rb.className='reset-btn';
   rb.textContent='↺ Start over';rb.onclick=resetTree;rb.style.marginTop='14px';el.appendChild(rb);
 }
+
 function makeQ(id,ans){
   const q=questions[id];const wrap=document.createElement('div');
   const card=document.createElement('div');card.className='q-card';
-  card.innerHTML=`<div class="q-label">Decision question</div><div class="q-text">${q.text}</div><div class="q-sub">${q.sub}</div>`;
+  card.innerHTML=`<div class="q-label">Decision question</div>${q.step?`<div class="q-step">${q.step}</div>`:''}<div class="q-text">${q.text}</div><div class="q-sub">${q.sub}</div>`;
   wrap.appendChild(card);
   if(ans===null){
     const row=document.createElement('div');row.className='btn-row';
@@ -336,25 +645,28 @@ function makeQ(id,ans){
   }
   return wrap;
 }
+
 function makeResult(id){
   const r=results[id];const card=document.createElement('div');card.className='result-card '+r.cls;
+  const metaHtml=r.meta.map(m=>`<span class="rc-pill">${m.label}</span>`).join('');
+  const toolsHtml=r.tools.map(t=>`<span class="tool-chip">${t}</span>`).join('');
   card.innerHTML=`
     <span class="rc-tag ${r.tag}">${r.tagLabel}</span>
     <div class="rc-title">${r.title}</div>
     <div class="rc-desc">${r.desc}</div>
-    <div class="rc-meta">
-      <span class="rc-meta-pill">⏱ Timeline: ${r.timeline}</span>
-      <span class="rc-meta-pill">👥 Team: ${r.team}</span>
-    </div>
-    <div class="rc-tools-label">Recommended tools</div>
-    <div class="rc-tools">${r.tools.map(t=>`<span class="tool-chip">${t}</span>`).join('')}</div>`;
+    <div class="rc-pills" style="margin-bottom:10px;">${metaHtml}</div>
+    <div class="rc-section">Recommended tools</div>
+    <div class="rc-tools">${toolsHtml}</div>
+    <div class="next-box"><strong>Next steps:</strong> ${r.next}</div>
+    <div class="watchout-box">⚠ <strong>Watch out:</strong> ${r.watchout}</div>`;
   return card;
 }
+
 function pick(qId,val,next){
   answered[qId]=val;
   const idx=path.indexOf(qId);path=path.slice(0,idx+1);path.push(next);renderTree();
 }
-function resetTree(){path=['q1'];answered={};renderTree();}
+function resetTree(){path=['q1'];answered={};highlightTier(null);renderTree();}
 renderTree();
 
 /* ── KPI DATA ── */
@@ -363,21 +675,21 @@ const kpiData=[
     {type:'lead',text:'Demos / discovery calls booked per rep per week'},
     {type:'lead',text:'Proposals sent vs. weekly target'},
     {type:'lead',text:'Pipeline value by product or segment'},
-    {type:'lead',text:'Outbound activities (calls, emails) per rep per day'},
+    {type:'lead',text:'Outbound activities per rep per day'},
     {type:'lag', text:'Monthly revenue vs. quota'},
     {type:'lag', text:'Win rate by product line or segment'},
     {type:'lag', text:'Average deal size'},
     {type:'lag', text:'Sales cycle length (days to close)'}
   ]},
   {area:'Product launch',cat:'launch',items:[
-    {type:'lead',text:'% of sales reps trained on new SKU pre-launch'},
+    {type:'lead',text:'% of reps trained on new SKU pre-launch'},
     {type:'lead',text:'Channel partner sell-in orders placed'},
     {type:'lead',text:'Marketing assets delivered on schedule'},
     {type:'lead',text:'Launch readiness checklist completion (%)'},
     {type:'lag', text:'Units sold — first 90 days post-launch'},
     {type:'lag', text:'Launch revenue vs. forecast'},
     {type:'lag', text:'Return rate on new product'},
-    {type:'lag', text:'Gross margin vs. target — new SKU'}
+    {type:'lag', text:'Gross margin vs. target on new SKU'}
   ]},
   {area:'Channel & partners',cat:'channel',items:[
     {type:'lead',text:'Partners trained on current SKU portfolio (%)'},
@@ -397,7 +709,7 @@ const kpiData=[
     {type:'lag', text:'Daily / weekly D2C revenue vs. forecast'},
     {type:'lag', text:'Conversion rate: click → purchase'},
     {type:'lag', text:'Cost per acquisition (CPA) by campaign'},
-    {type:'lag', text:'Return on ad spend (ROAS) — end of period'}
+    {type:'lag', text:'End-of-period ROAS by campaign'}
   ]},
   {area:'Operations',cat:'ops',items:[
     {type:'lead',text:'On-time delivery rate (daily)'},
